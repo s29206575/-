@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>米其林美食足跡 · 護照式紀錄本</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600;700;900&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --wood:#3D2B1F;
+    --wood-soft:#5A4332;
+    --clay:#D97B4F;
+    --clay-deep:#B85F36;
+    --paper:#FAF6EE;
+    --card:#FFFDF8;
+    --stamp:#A8362E;
+    --muted:#8B7E70;
+    --line:#E4D9C6;
+    --tier-star:#B8862E;
+    --tier-star-bg:#FBF1D9;
+    --tier-bib:#A8362E;
+    --tier-bib-bg:#FBE7E3;
+    --tier-plate:#3F7D4E;
+    --tier-plate-bg:#E6F2E8;
+  }
+  *{font-family:'Noto Sans TC', sans-serif;}
+  .font-serif-tc{font-family:'Noto Serif TC', serif;}
+
+  body{
+    background-color: var(--paper);
+    background-image:
+      radial-gradient(circle at 1px 1px, rgba(61,43,31,0.06) 1px, transparent 0);
+    background-size: 22px 22px;
+  }
+
+  .passport-card{
+    background: var(--card);
+    border: 1px solid var(--line);
+    box-shadow: 0 1px 0 rgba(61,43,31,0.04), 0 8px 24px -12px rgba(61,43,31,0.18);
+    position: relative;
+    transition: transform .25s ease, box-shadow .25s ease;
+  }
+  .passport-card::before{
+    content:"";
+    position:absolute; inset:8px;
+    border:1px dashed rgba(61,43,31,0.18);
+    pointer-events:none;
+    border-radius: 10px;
+  }
+  .passport-card:hover{
+    transform: translateY(-3px) rotate(-0.15deg);
+    box-shadow: 0 1px 0 rgba(61,43,31,0.04), 0 18px 32px -14px rgba(61,43,31,0.28);
+  }
+
+  .stamp-badge{
+    font-family:'Noto Serif TC', serif;
+    color: var(--stamp);
+    border: 2.5px solid var(--stamp);
+    border-radius: 9999px;
+    transform: rotate(-8deg);
+    box-shadow: 0 0 0 1.5px rgba(168,54,46,0.15) inset;
+    letter-spacing: 0.05em;
+  }
+
+  .ticket-divider{
+    background-image: radial-gradient(circle, var(--paper) 4px, transparent 4.5px);
+    background-size: 14px 100%;
+    background-repeat: repeat-x;
+    background-position: center;
+    height: 1px;
+  }
+  .ticket-divider-line{
+    border-top: 1px dashed var(--line);
+  }
+
+  .star-fill{ color: var(--clay); }
+  .star-empty{ color: var(--line); }
+
+  .modal-backdrop{
+    background: rgba(61,43,31,0.45);
+    backdrop-filter: blur(2px);
+  }
+
+  .input-field{
+    background: var(--paper);
+    border: 1px solid var(--line);
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  .input-field:focus{
+    outline: none;
+    border-color: var(--clay);
+    box-shadow: 0 0 0 3px rgba(217,123,79,0.18);
+  }
+
+  .btn-primary{
+    background: var(--clay);
+    color: #FFFDF8;
+    transition: background .15s ease, transform .1s ease;
+  }
+  .btn-primary:hover{ background: var(--clay-deep); }
+  .btn-primary:active{ transform: scale(0.98); }
+
+  .btn-primary:focus-visible,
+  .input-field:focus-visible,
+  button:focus-visible,
+  [tabindex]:focus-visible{
+    outline: 2px solid var(--clay-deep);
+    outline-offset: 2px;
+  }
+
+  .trash-btn{
+    color: var(--muted);
+    transition: color .15s ease, background-color .15s ease;
+  }
+  .trash-btn:hover{
+    color: var(--stamp);
+    background-color: rgba(168,54,46,0.08);
+  }
+
+  .tab-btn{
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    color: var(--muted);
+    transition: all .15s ease;
+  }
+  .tab-btn:hover{ border-color: var(--clay); color: var(--wood-soft); }
+  .tab-btn.active{
+    background: var(--wood);
+    border-color: var(--wood);
+    color: #FBF1D9;
+  }
+  .tab-count{
+    font-size: 11px;
+    min-width: 20px;
+    text-align: center;
+    border-radius: 9999px;
+    padding: 0 5px;
+    background: rgba(61,43,31,0.08);
+    color: var(--wood-soft);
+  }
+  .tab-btn.active .tab-count{
+    background: rgba(251,241,217,0.18);
+    color: #FBF1D9;
+  }
+
+  .wishlist-card{
+    background: var(--card);
+    border: 1.5px dashed var(--line);
+    position: relative;
+    transition: transform .25s ease, box-shadow .25s ease, border-color .15s ease;
+  }
+  .wishlist-card:hover{
+    transform: translateY(-2px);
+    border-color: var(--clay);
+  }
+
+  .move-btn{
+    background: var(--paper);
+    border: 1px solid var(--line);
+    color: var(--wood-soft);
+    transition: all .15s ease;
+  }
+  .move-btn:hover{
+    background: var(--tier-plate-bg);
+    border-color: var(--tier-plate);
+    color: var(--tier-plate);
+  }
+
+  .recommend-ribbon{
+    position:absolute;
+    top: -1px;
+    right: 14px;
+    width: 30px;
+    color: #FFFDF8;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+  }
+  .ribbon-star{ background: var(--tier-star); }
+  .ribbon-bib{ background: var(--tier-bib); }
+  .ribbon-plate{ background: var(--tier-plate); }
+
+  .tier-badge{
+    font-family:'Noto Serif TC', serif;
+    border-radius: 9999px;
+    letter-spacing: 0.04em;
+  }
+  .tier-badge-star{ color: var(--tier-star); border: 2px solid var(--tier-star); background: var(--tier-star-bg); }
+  .tier-badge-bib{ color: var(--tier-bib); border: 2px solid var(--tier-bib); background: var(--tier-bib-bg); }
+  .tier-badge-plate{ color: var(--tier-plate); border: 2px solid var(--tier-plate); background: var(--tier-plate-bg); }
+
+  .tier-option{
+    border: 1.5px solid var(--line);
+    background: var(--paper);
+    transition: all .15s ease;
+    cursor: pointer;
+  }
+  .tier-option:hover{ border-color: var(--clay); }
+  .tier-option.selected-star{ border-color: var(--tier-star); background: var(--tier-star-bg); }
+  .tier-option.selected-bib{ border-color: var(--tier-bib); background: var(--tier-bib-bg); }
+  .tier-option.selected-plate{ border-color: var(--tier-plate); background: var(--tier-plate-bg); }
+
+  @media (prefers-reduced-motion: reduce){
+    .passport-card{ transition:none; }
+    .passport-card:hover{ transform:none; }
+  }
+
+  ::-webkit-scrollbar{ width: 10px; }
+  ::-webkit-scrollbar-track{ background: var(--paper); }
+  ::-webkit-scrollbar-thumb{ background: var(--line); border-radius: 8px; }
+
+  .modal-enter{
+    animation: modalIn .22s ease-out;
+  }
+  @keyframes modalIn{
+    from{ opacity:0; transform: translateY(8px) scale(0.98); }
+    to{ opacity:1; transform: translateY(0) scale(1); }
+  }
+</style>
+</head>
+<body class="min-h-screen pb-16">
+
+  <!-- Header -->
+  <header class="border-b" style="border-color: var(--line); background: var(--card);">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 py-6 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 shrink-0 flex items-center justify-center" aria-hidden="true">
+          <svg viewBox="0 0 64 64" class="w-full h-full">
+            <circle cx="32" cy="32" r="30" fill="var(--stamp)"></circle>
+            <circle cx="32" cy="32" r="30" fill="none" stroke="#F2C9A0" stroke-width="1.5" stroke-dasharray="2 3"></circle>
+            <circle cx="32" cy="32" r="24" fill="none" stroke="#F2C9A0" stroke-width="1.2"></circle>
+            <text x="32" y="29" text-anchor="middle" font-family="'Noto Serif TC', serif" font-weight="700" font-size="9" fill="#F2C9A0">BIB</text>
+            <text x="32" y="40" text-anchor="middle" font-family="'Noto Serif TC', serif" font-weight="700" font-size="7" fill="#F2C9A0">GOURMAND</text>
+            <path d="M22 47 q10 6 20 0" fill="none" stroke="#F2C9A0" stroke-width="1.3" stroke-linecap="round"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-serif-tc text-xl sm:text-2xl font-bold" style="color: var(--wood);">米其林美食足跡</h1>
+          <p class="text-xs sm:text-sm" style="color: var(--muted);">一本只屬於你的台灣美食集章護照</p>
+        </div>
+      </div>
+      <div class="hidden sm:flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full" style="background: var(--paper); color: var(--wood-soft); border: 1px solid var(--line);">
+        <span>📍</span><span id="todayDate"></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-5 sm:px-8 mt-8">
+
+    <!-- Tabs -->
+    <section class="flex items-center gap-2 mb-6">
+      <button id="tabVisited" class="tab-btn rounded-full px-4 py-2 text-sm font-semibold flex items-center gap-1.5" data-status="visited">
+        <span>📖</span><span>已造訪</span>
+        <span id="countVisited" class="tab-count">0</span>
+      </button>
+      <button id="tabWishlist" class="tab-btn rounded-full px-4 py-2 text-sm font-semibold flex items-center gap-1.5" data-status="wishlist">
+        <span>🔖</span><span>待造訪</span>
+        <span id="countWishlist" class="tab-count">0</span>
+      </button>
+    </section>
+
+    <!-- Toolbar -->
+    <section class="flex flex-col sm:flex-row gap-3 mb-7">
+      <div class="relative flex-1">
+        <span class="absolute left-4 top-1/2 -translate-y-1/2" style="color: var(--muted);">🔍</span>
+        <input id="searchInput" type="text" placeholder="搜尋餐廳名稱、地區或料理類型..."
+          class="input-field w-full rounded-xl pl-11 pr-4 py-3 text-sm" style="color: var(--wood);">
+      </div>
+      <button id="openModalBtn" class="btn-primary rounded-xl px-5 py-3 text-sm font-semibold flex items-center justify-center gap-2 shrink-0">
+        <span class="text-lg leading-none">＋</span><span id="openModalLabel">新增餐廳</span>
+      </button>
+    </section>
+
+    <!-- List -->
+    <section id="restaurantGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></section>
+
+    <!-- Empty state -->
+    <div id="emptyState" class="hidden text-center py-20">
+      <div class="text-4xl mb-3">🥟</div>
+      <p class="font-serif-tc text-lg font-semibold" style="color: var(--wood);">護照還是空的</p>
+      <p class="text-sm mt-1" style="color: var(--muted);">點擊「新增餐廳」蓋下你的第一個美食印章吧</p>
+    </div>
+  </main>
+
+  <!-- Modal -->
+  <div id="modalBackdrop" class="hidden fixed inset-0 modal-backdrop flex items-center justify-center p-4 z-50">
+    <div class="modal-enter w-full max-w-lg rounded-2xl overflow-hidden" style="background: var(--card);">
+      <div class="px-6 py-5 flex items-center justify-between" style="border-bottom: 1px solid var(--line);">
+        <h2 id="modalTitle" class="font-serif-tc text-lg font-bold" style="color: var(--wood);">蓋下新的美食印章</h2>
+        <button id="closeModalBtn" class="w-8 h-8 rounded-full flex items-center justify-center trash-btn text-lg" aria-label="關閉">✕</button>
+      </div>
+
+      <form id="restaurantForm" class="px-6 py-5 max-h-[70vh] overflow-y-auto">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--wood-soft);">餐廳名稱</label>
+            <input required id="fieldName" type="text" placeholder="例如：阜杭豆漿" class="input-field w-full rounded-lg px-3 py-2.5 text-sm" style="color: var(--wood);">
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--wood-soft);">地區</label>
+            <input required id="fieldArea" type="text" placeholder="例如：大安區" class="input-field w-full rounded-lg px-3 py-2.5 text-sm" style="color: var(--wood);">
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--wood-soft);">料理類型</label>
+            <input required id="fieldType" type="text" placeholder="例如：牛肉麵" class="input-field w-full rounded-lg px-3 py-2.5 text-sm" style="color: var(--wood);">
+          </div>
+
+          <div id="fieldDateWrap">
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--wood-soft);">造訪日期</label>
+            <input id="fieldDate" type="date" class="input-field w-full rounded-lg px-3 py-2.5 text-sm" style="color: var(--wood);">
+          </div>
+
+          <div id="fieldRatingWrap">
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--wood-soft);">個人評分</label>
+            <div id="starInput" class="flex items-center gap-1 py-1.5" data-value="5"></div>
+          </div>
+
+          <div class="sm:col-span-2" id="fieldNoteWrap">
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--wood-soft);">個人私房評語</label>
+            <textarea id="fieldNote" rows="3" placeholder="這家店讓你印象深刻的地方是..." class="input-field w-full rounded-lg px-3 py-2.5 text-sm resize-none" style="color: var(--wood);"></textarea>
+          </div>
+
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--wood-soft);">美食分類</label>
+            <div id="tierInput" class="grid grid-cols-3 gap-2" data-value="plate">
+              <button type="button" data-tier="star" class="tier-option rounded-lg px-2 py-2.5 text-xs font-semibold flex flex-col items-center gap-1">
+                <span>⭐</span><span>米其林星級</span>
+              </button>
+              <button type="button" data-tier="bib" class="tier-option rounded-lg px-2 py-2.5 text-xs font-semibold flex flex-col items-center gap-1">
+                <span>🏅</span><span>必比登</span>
+              </button>
+              <button type="button" data-tier="plate" class="tier-option rounded-lg px-2 py-2.5 text-xs font-semibold flex flex-col items-center gap-1">
+                <span>🍽️</span><span>餐盤推薦</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex gap-3 mt-6">
+          <button type="button" id="cancelBtn" class="flex-1 rounded-lg py-2.5 text-sm font-semibold" style="border: 1px solid var(--line); color: var(--wood-soft);">取消</button>
+          <button type="submit" class="btn-primary flex-1 rounded-lg py-2.5 text-sm font-semibold">蓋章存檔</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+<script>
+(function(){
+  const STORAGE_KEY = 'bibGourmandLog_v1';
+
+  const seedData = [
+    {
+      id: 'seed-1',
+      name: '阜杭豆漿',
+      area: '中正區',
+      type: '早餐 / 燒餅油條',
+      date: '2025-11-02',
+      rating: 5,
+      note: '排隊排到天荒地老，但厚燒餅夾蛋酥脆到掉渣，值得早起一次。',
+      tier: 'bib',
+      status: 'visited'
+    },
+    {
+      id: 'seed-2',
+      name: '橘色涮涮屋',
+      area: '中山區',
+      type: '火鍋 / 涮涮鍋',
+      date: '2025-09-18',
+      rating: 4,
+      note: '湯頭清爽不死鹹，肉盤擺盤精緻，適合約會但價格偏高。',
+      tier: 'plate',
+      status: 'visited'
+    },
+    {
+      id: 'seed-3',
+      name: '美麗餐廳',
+      area: '萬華區',
+      type: '台菜 / 熱炒',
+      date: '2025-07-30',
+      rating: 4,
+      note: '古早味炒鱔魚意麵酸甜夠味，老字號的鑄鐵鍋香氣是亮點。',
+      tier: 'star',
+      status: 'visited'
+    },
+    {
+      id: 'seed-4',
+      name: '頤宮中餐廳',
+      area: '中山區',
+      type: '粵菜 / 港式料理',
+      date: '',
+      rating: 0,
+      note: '',
+      tier: 'star',
+      status: 'wishlist'
+    },
+    {
+      id: 'seed-5',
+      name: 'JL Studio',
+      area: '台中（南屯區）',
+      type: '新加坡料理 / Fine Dining',
+      date: '',
+      rating: 0,
+      note: '',
+      tier: 'star',
+      status: 'wishlist'
+    },
+    {
+      id: 'seed-6',
+      name: '雙月食品社',
+      area: '中山區',
+      type: '台菜 / 雞湯',
+      date: '',
+      rating: 0,
+      note: '',
+      tier: 'bib',
+      status: 'wishlist'
+    },
+    {
+      id: 'seed-7',
+      name: '黃記魯肉飯',
+      area: '中正區',
+      type: '小吃 / 魯肉飯',
+      date: '',
+      rating: 0,
+      note: '',
+      tier: 'bib',
+      status: 'wishlist'
+    },
+    {
+      id: 'seed-8',
+      name: '人和園',
+      area: '中正區',
+      type: '川菜 / 牛肉麵',
+      date: '',
+      rating: 0,
+      note: '',
+      tier: 'plate',
+      status: 'wishlist'
+    },
+    {
+      id: 'seed-9',
+      name: '茂園餐廳',
+      area: '中山區',
+      type: '台菜 / 辦桌菜',
+      date: '',
+      rating: 0,
+      note: '',
+      tier: 'plate',
+      status: 'wishlist'
+    }
+  ];
+
+  let restaurants = [];
+  let currentTab = 'visited';
+  let movingId = null;
+
+  const TIER_META = {
+    star:  { label: '米其林星級', icon: '⭐', ribbonClass: 'ribbon-star',  badgeClass: 'tier-badge-star',  optionClass: 'selected-star' },
+    bib:   { label: '必比登',     icon: '🏅', ribbonClass: 'ribbon-bib',   badgeClass: 'tier-badge-bib',   optionClass: 'selected-bib' },
+    plate: { label: '餐盤推薦',   icon: '🍽️', ribbonClass: 'ribbon-plate', badgeClass: 'tier-badge-plate', optionClass: 'selected-plate' }
+  };
+
+  function loadData(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(raw){
+        restaurants = JSON.parse(raw);
+      } else {
+        restaurants = seedData.slice();
+        saveData();
+      }
+    }catch(e){
+      console.error('讀取本地資料失敗，使用預設範例資料', e);
+      restaurants = seedData.slice();
+    }
+  }
+
+  function saveData(){
+    try{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(restaurants));
+    }catch(e){
+      console.error('儲存本地資料失敗', e);
+    }
+  }
+
+  function escapeHtml(str){
+    const div = document.createElement('div');
+    div.textContent = str ?? '';
+    return div.innerHTML;
+  }
+
+  function formatDate(d){
+    if(!d) return '—';
+    const parts = d.split('-');
+    if(parts.length !== 3) return d;
+    return `${parts[0]}/${parts[1]}/${parts[2]}`;
+  }
+
+  function renderStars(rating, size){
+    size = size || 'text-sm';
+    let html = '';
+    for(let i=1; i<=5; i++){
+      html += `<span class="${size} ${i <= rating ? 'star-fill' : 'star-empty'}">★</span>`;
+    }
+    return html;
+  }
+
+  function updateTabCounts(){
+    const visitedCount = restaurants.filter(r => r.status === 'visited').length;
+    const wishlistCount = restaurants.filter(r => r.status === 'wishlist').length;
+    document.getElementById('countVisited').textContent = visitedCount;
+    document.getElementById('countWishlist').textContent = wishlistCount;
+  }
+
+  function renderVisitedCard(r){
+    const tier = TIER_META[r.tier] || TIER_META.plate;
+
+    const recommendBadge = `
+      <div class="recommend-ribbon ${tier.ribbonClass} h-9 flex items-end justify-center pb-1.5 text-xs" style="writing-mode: horizontal-tb;">
+        <span>${tier.icon}</span>
+      </div>`;
+
+    const stampBadge = `
+      <span class="tier-badge ${tier.badgeClass} text-[10px] font-bold px-2 py-0.5 inline-flex items-center gap-1 shrink-0">
+        <span>${tier.icon}</span><span>${tier.label}</span>
+      </span>`;
+
+    return `
+    <article class="passport-card rounded-2xl p-5 relative overflow-hidden" data-id="${r.id}">
+      ${recommendBadge}
+      <div class="flex items-start justify-between gap-2 mb-1">
+        <h3 class="font-serif-tc text-base font-bold leading-snug pr-2" style="color: var(--wood);">${escapeHtml(r.name)}</h3>
+        <button class="delete-btn trash-btn w-8 h-8 rounded-full flex items-center justify-center text-sm shrink-0" data-id="${r.id}" aria-label="刪除這筆紀錄" title="刪除">🗑️</button>
+      </div>
+
+      <div class="flex items-center gap-2 mb-3 flex-wrap">
+        <span class="text-[11px] px-2 py-0.5 rounded-full" style="background: rgba(61,43,31,0.06); color: var(--wood-soft);">📍 ${escapeHtml(r.area)}</span>
+        <span class="text-[11px] px-2 py-0.5 rounded-full" style="background: rgba(217,123,79,0.12); color: var(--clay-deep);">${escapeHtml(r.type)}</span>
+        ${stampBadge}
+      </div>
+
+      <div class="ticket-divider-line mb-3"></div>
+
+      <div class="flex items-center justify-between mb-2.5">
+        <div class="flex items-center gap-0.5">${renderStars(Number(r.rating))}</div>
+        <span class="text-[11px]" style="color: var(--muted);">🗓 ${formatDate(r.date)}</span>
+      </div>
+
+      <p class="text-sm leading-relaxed" style="color: var(--wood-soft);">${r.note ? escapeHtml(r.note) : '<span style="color: var(--muted);">尚未留下評語</span>'}</p>
+    </article>`;
+  }
+
+  function renderWishlistCard(r){
+    const tier = TIER_META[r.tier] || TIER_META.plate;
+
+    return `
+    <article class="wishlist-card rounded-2xl p-5 relative overflow-hidden" data-id="${r.id}">
+      <div class="flex items-start justify-between gap-2 mb-2">
+        <h3 class="font-serif-tc text-base font-bold leading-snug pr-2" style="color: var(--wood);">${escapeHtml(r.name)}</h3>
+        <button class="delete-btn trash-btn w-8 h-8 rounded-full flex items-center justify-center text-sm shrink-0" data-id="${r.id}" aria-label="刪除這筆紀錄" title="刪除">🗑️</button>
+      </div>
+
+      <div class="flex items-center gap-2 mb-4 flex-wrap">
+        <span class="text-[11px] px-2 py-0.5 rounded-full" style="background: rgba(61,43,31,0.06); color: var(--wood-soft);">📍 ${escapeHtml(r.area)}</span>
+        <span class="tier-badge ${tier.badgeClass} text-[10px] font-bold px-2 py-0.5 inline-flex items-center gap-1 shrink-0">
+          <span>${tier.icon}</span><span>${tier.label}</span>
+        </span>
+      </div>
+
+      <button class="move-btn move-to-visited-btn w-full rounded-lg py-2 text-xs font-semibold flex items-center justify-center gap-1.5" data-id="${r.id}">
+        <span>✅</span><span>標記為已造訪</span>
+      </button>
+    </article>`;
+  }
+
+  function renderCard(r){
+    return r.status === 'wishlist' ? renderWishlistCard(r) : renderVisitedCard(r);
+  }
+
+  function render(){
+    const grid = document.getElementById('restaurantGrid');
+    const empty = document.getElementById('emptyState');
+    const query = document.getElementById('searchInput').value.trim().toLowerCase();
+
+    const byTab = restaurants.filter(r => r.status === currentTab);
+
+    const filtered = byTab.filter(r => {
+      if(!query) return true;
+      const tierLabel = (TIER_META[r.tier] || TIER_META.plate).label;
+      return [r.name, r.area, r.type, r.note, tierLabel].some(field =>
+        (field || '').toLowerCase().includes(query)
+      );
+    });
+
+    // sort: visited by date desc, wishlist by name
+    const sorted = filtered.slice().sort((a,b) => {
+      if(currentTab === 'wishlist') return (a.name || '').localeCompare(b.name || '');
+      return (b.date || '').localeCompare(a.date || '');
+    });
+
+    if(sorted.length === 0){
+      grid.innerHTML = '';
+      empty.classList.remove('hidden');
+      const titleEl = empty.querySelector('p.font-serif-tc');
+      const subEl = empty.querySelector('p.text-sm');
+      if(query){
+        titleEl.textContent = '找不到符合的餐廳';
+        subEl.textContent = '試試其他關鍵字，或新增一筆新的紀錄';
+      } else if(currentTab === 'wishlist'){
+        titleEl.textContent = '待造訪清單還是空的';
+        subEl.textContent = '把你聽說過、還沒去吃的口袋名單加進來吧';
+      } else {
+        titleEl.textContent = '護照還是空的';
+        subEl.textContent = '點擊「新增餐廳」蓋下你的第一個美食印章吧';
+      }
+    } else {
+      empty.classList.add('hidden');
+      grid.innerHTML = sorted.map(renderCard).join('');
+    }
+
+    updateTabCounts();
+  }
+
+  // ---- Star input in modal ----
+  function buildStarInput(){
+    const container = document.getElementById('starInput');
+    container.innerHTML = '';
+    for(let i=1; i<=5; i++){
+      const star = document.createElement('button');
+      star.type = 'button';
+      star.className = 'text-2xl leading-none star-empty transition-colors';
+      star.textContent = '★';
+      star.dataset.value = i;
+      star.setAttribute('aria-label', `${i} 星`);
+      container.appendChild(star);
+    }
+    setStarValue(5);
+  }
+
+  function setStarValue(val){
+    const container = document.getElementById('starInput');
+    container.dataset.value = val;
+    Array.from(container.children).forEach(star => {
+      const starVal = Number(star.dataset.value);
+      star.classList.toggle('star-fill', starVal <= val);
+      star.classList.toggle('star-empty', starVal > val);
+    });
+  }
+
+  document.getElementById('starInput').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-value]');
+    if(!btn) return;
+    setStarValue(Number(btn.dataset.value));
+  });
+
+  // ---- Tier (category) selector in modal ----
+  function setTierValue(tier){
+    const container = document.getElementById('tierInput');
+    container.dataset.value = tier;
+    Array.from(container.children).forEach(btn => {
+      const meta = TIER_META[btn.dataset.tier];
+      btn.classList.remove('selected-star', 'selected-bib', 'selected-plate');
+      if(btn.dataset.tier === tier){
+        btn.classList.add(meta.optionClass);
+      }
+    });
+  }
+
+  document.getElementById('tierInput').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-tier]');
+    if(!btn) return;
+    setTierValue(btn.dataset.tier);
+  });
+
+  // ---- Modal open/close ----
+  const modalBackdrop = document.getElementById('modalBackdrop');
+  const form = document.getElementById('restaurantForm');
+
+  function openModal(){
+    movingId = null;
+    buildStarInput();
+    form.reset();
+    setStarValue(5);
+    setTierValue('plate');
+    document.getElementById('fieldDate').value = new Date().toISOString().slice(0,10);
+
+    const isWishlist = currentTab === 'wishlist';
+    document.getElementById('fieldDateWrap').classList.toggle('hidden', isWishlist);
+    document.getElementById('fieldRatingWrap').classList.toggle('hidden', isWishlist);
+    document.getElementById('fieldNoteWrap').classList.toggle('hidden', isWishlist);
+    document.getElementById('fieldDate').required = !isWishlist;
+    document.getElementById('modalTitle').textContent = isWishlist ? '加入待造訪口袋名單' : '蓋下新的美食印章';
+
+    modalBackdrop.classList.remove('hidden');
+    setTimeout(() => document.getElementById('fieldName').focus(), 50);
+  }
+
+  function closeModal(){
+    modalBackdrop.classList.add('hidden');
+    movingId = null;
+  }
+
+  document.getElementById('openModalBtn').addEventListener('click', openModal);
+  document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+  document.getElementById('cancelBtn').addEventListener('click', closeModal);
+  modalBackdrop.addEventListener('click', (e) => {
+    if(e.target === modalBackdrop) closeModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if(e.key === 'Escape' && !modalBackdrop.classList.contains('hidden')) closeModal();
+  });
+
+  // ---- Form submit ----
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+
+    const isWishlist = currentTab === 'wishlist';
+
+    // Moving an existing wishlist item to visited
+    if(movingId){
+      const target = restaurants.find(r => r.id === movingId);
+      if(target){
+        const dateVal = document.getElementById('fieldDate').value;
+        if(!dateVal) return;
+        target.area = document.getElementById('fieldArea').value.trim() || target.area;
+        target.type = document.getElementById('fieldType').value.trim() || target.type;
+        target.date = dateVal;
+        target.rating = Number(document.getElementById('starInput').dataset.value || 5);
+        target.note = document.getElementById('fieldNote').value.trim();
+        target.tier = document.getElementById('tierInput').dataset.value || target.tier;
+        target.status = 'visited';
+        saveData();
+        movingId = null;
+        setTab('visited');
+        closeModal();
+        return;
+      }
+      movingId = null;
+    }
+
+    const newRestaurant = {
+      id: 'r-' + Date.now() + '-' + Math.random().toString(36).slice(2,7),
+      name: document.getElementById('fieldName').value.trim(),
+      area: document.getElementById('fieldArea').value.trim(),
+      type: document.getElementById('fieldType').value.trim(),
+      date: isWishlist ? '' : document.getElementById('fieldDate').value,
+      rating: isWishlist ? 0 : Number(document.getElementById('starInput').dataset.value || 5),
+      note: isWishlist ? '' : document.getElementById('fieldNote').value.trim(),
+      tier: document.getElementById('tierInput').dataset.value || 'plate',
+      status: currentTab
+    };
+
+    if(!newRestaurant.name || !newRestaurant.area || !newRestaurant.type){
+      return;
+    }
+    if(!isWishlist && !newRestaurant.date){
+      return;
+    }
+
+    restaurants.push(newRestaurant);
+    saveData();
+    render();
+    closeModal();
+  });
+
+  // ---- Delete ----
+  document.getElementById('restaurantGrid').addEventListener('click', (e) => {
+    const delBtn = e.target.closest('.delete-btn');
+    if(delBtn){
+      const id = delBtn.dataset.id;
+      const target = restaurants.find(r => r.id === id);
+      const ok = confirm(`確定要刪除「${target ? target.name : '這筆紀錄'}」嗎？此動作無法復原。`);
+      if(!ok) return;
+      restaurants = restaurants.filter(r => r.id !== id);
+      saveData();
+      render();
+      return;
+    }
+
+    const moveBtn = e.target.closest('.move-to-visited-btn');
+    if(moveBtn){
+      openMoveToVisitedModal(moveBtn.dataset.id);
+    }
+  });
+
+  // ---- Move wishlist -> visited (reuse modal to collect date/rating/note) ----
+
+  function openMoveToVisitedModal(id){
+    const target = restaurants.find(r => r.id === id);
+    if(!target) return;
+    movingId = id;
+
+    buildStarInput();
+    setStarValue(5);
+    setTierValue(target.tier);
+    document.getElementById('fieldName').value = target.name;
+    document.getElementById('fieldArea').value = target.area;
+    document.getElementById('fieldType').value = target.type;
+    document.getElementById('fieldDate').value = new Date().toISOString().slice(0,10);
+    document.getElementById('fieldNote').value = '';
+
+    document.getElementById('fieldDateWrap').classList.remove('hidden');
+    document.getElementById('fieldRatingWrap').classList.remove('hidden');
+    document.getElementById('fieldNoteWrap').classList.remove('hidden');
+    document.getElementById('fieldDate').required = true;
+    document.getElementById('modalTitle').textContent = `標記「${target.name}」為已造訪`;
+
+    modalBackdrop.classList.remove('hidden');
+    setTimeout(() => document.getElementById('fieldDate').focus(), 50);
+  }
+
+  // ---- Search ----
+  document.getElementById('searchInput').addEventListener('input', render);
+
+  // ---- Tabs ----
+  const tabVisited = document.getElementById('tabVisited');
+  const tabWishlist = document.getElementById('tabWishlist');
+
+  function setTab(tab){
+    currentTab = tab;
+    tabVisited.classList.toggle('active', tab === 'visited');
+    tabWishlist.classList.toggle('active', tab === 'wishlist');
+    document.getElementById('openModalLabel').textContent = tab === 'wishlist' ? '加入口袋名單' : '新增餐廳';
+    document.getElementById('searchInput').placeholder = tab === 'wishlist'
+      ? '搜尋待造訪餐廳名稱、地區或分類...'
+      : '搜尋餐廳名稱、地區或料理類型...';
+    render();
+  }
+
+  tabVisited.addEventListener('click', () => setTab('visited'));
+  tabWishlist.addEventListener('click', () => setTab('wishlist'));
+
+  // ---- Date display ----
+  document.getElementById('todayDate').textContent = new Date().toLocaleDateString('zh-TW', { year:'numeric', month:'long', day:'numeric' });
+
+  // ---- Init ----
+  loadData();
+  setTab('visited');
+})();
+</script>
+</body>
+</html>
